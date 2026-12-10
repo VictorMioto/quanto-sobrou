@@ -446,9 +446,55 @@ function desenterrar(k, chave){
   });
 }
 
+/* ---------- a demo anda com o calendário ----------
+   No repositório, os dados são de demonstração e têm datas fixas. Sem
+   ajuste, a demo envelhece: semanas depois, o app abre com "Semana ainda
+   sem lançamentos" e com o aviso de dia sem lançar. Ao abrir, a demo é
+   empurrada de 7 em 7 dias, para o dia da semana não mudar, até o último
+   dia dela chegar a ontem; o que cair de hoje em diante sai.
+   Só vale quando TODOS os dias têm id "demo…". No app real, com os dados
+   do motorista, nada disso roda.
+   hoje(), addDias() e difDias() estão mais abaixo: funções declaradas com
+   "function" já existem desde a primeira linha do script. */
+function ehIdDemo(id){ return /^demo/.test(String(id || "")); }
+function ehDemo(dados){
+  var dias = (dados && dados.dias) || [];
+  return dias.length > 0 && dias.every(function(d){ return d && ehIdDemo(d.id); });
+}
+function demoNoCalendario(dados, hojeISO){
+  var out = clone(dados), ultima = "";
+  ["dias", "abast"].forEach(function(k){
+    (out[k] || []).forEach(function(r){ if(r.data > ultima) ultima = r.data; });
+  });
+  if(!ultima) return out;
+  var desloc = 7 * Math.ceil(difDias(ultima, addDias(hojeISO, -1)) / 7);
+  ["dias", "abast"].forEach(function(k){
+    out[k] = (out[k] || []).map(function(r){ r.data = addDias(r.data, desloc); return r; })
+      .filter(function(r){ return r.data < hojeISO; });
+  });
+  return out;
+}
+/* o aparelho do visitante pode ter guardado a demo de uma semana que já
+   passou: esses registros saem, e vale a demo de hoje. O que o próprio
+   visitante lançou fica. */
+function descartarDemoVelha(local, demo){
+  var datas = {};
+  ["dias", "abast"].forEach(function(k){
+    (demo[k] || []).forEach(function(r){ datas[k + "|" + r.id] = r.data; });
+    if(Array.isArray(local[k])) local[k] = local[k].filter(function(r){
+      return !r || !ehIdDemo(r.id) || datas[k + "|" + r.id] === r.data;
+    });
+  });
+}
+
 var LS_KEY = "quantoSobrou.v1";
 var embedded = {};
 try { embedded = JSON.parse(document.getElementById("app-data").textContent) || {}; } catch(e){ embedded = {}; }
+var modoDemo = ehDemo(embedded);
+if(modoDemo){
+  /* se o ajuste falhar, a demo abre com as datas fixas: nunca sem app */
+  try { embedded = demoNoCalendario(embedded, hoje()); } catch(e){}
+}
 var state = merge(DEFAULTS, embedded);
 
 /* junta o que está publicado com o que este aparelho guardou: união por id,
@@ -498,6 +544,9 @@ function juntar(a, b){
 
 var local = null, tinhaLocal = false;
 try { local = JSON.parse(localStorage.getItem(LS_KEY) || "null"); } catch(e){ local = null; }
+if(local && modoDemo){
+  try { descartarDemoVelha(local, embedded); } catch(e){}
+}
 if(local && (local.dias || local.abast || local.cfg)){
   tinhaLocal = true;
   state = juntar(state, merge(DEFAULTS, local));

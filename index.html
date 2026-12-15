@@ -25,8 +25,10 @@ input{background:none;width:100%}
   --surface-2:#E3E9EB;
   --sunken:#DCE4E6;
   --ink:#0E1B20;
-  --ink-2:#54686F;
-  --ink-3:#66777E;
+  /* textos secundários: --ink-3 dá 4,6:1 sobre --sunken, o fundo mais escuro
+     (a WCAG pede 4,5:1). --ink-2 fica um degrau acima, como era antes. */
+  --ink-2:#47575D;
+  --ink-3:#58666D;
   --line:#D0D9DC;
   --line-strong:#B6C4C8;
   --accent:#0F6B79;
@@ -180,7 +182,7 @@ body{
 :where(button,input,[tabindex]):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
 .month-head{display:flex;justify-content:space-between;align-items:baseline;padding:2px 4px 0}
-.month-head h3{font-size:14px;font-weight:700;letter-spacing:-.01em}
+.month-head h2{font-size:14px;font-weight:700;letter-spacing:-.01em}
 .month-head b{font-size:15px;font-weight:600}
 .list{display:flex;flex-direction:column;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
 .item{background:var(--surface);padding:13px 15px;display:flex;flex-direction:column;gap:3px;width:100%;text-align:left}
@@ -1533,7 +1535,7 @@ function viewHistorico(){
     semanas.slice(0, mostrar).forEach(function(ini){
       var r = resumoSemana(ini);
       var pagandoH = r.liquido < 0 && semanaEmAndamento(ini);
-      h += '<div><div class="month-head"><h3>' + esc(semanaLabel(ini)) + '</h3>' +
+      h += '<div><div class="month-head"><h2>' + esc(semanaLabel(ini)) + '</h2>' +
         (pagandoH ? '<b class="neutro">pagando o carro</b>'
                   : '<b class="mono ' + (r.liquido >= 0 ? "pos" : "neg") + '">' + moneyC(r.liquido) + '</b>') + '</div>' +
         '<p class="note" style="padding:2px 4px 8px">' + r.dias + (r.dias === 1 ? " dia" : " dias") + ' · ' + fmtHoras(r.horas) +
@@ -2043,7 +2045,9 @@ function viewAjustes(){
   h += '<button class="btn btn-ghost" id="backup">Fazer backup completo</button>';
   h += '<p class="note">O backup é um arquivo com <b>tudo</b>: dias, abastecimentos e ajustes.</p>';
   h += '<button class="btn btn-ghost" id="restaurar">Restaurar de um backup</button>';
-  h += '<input type="file" id="arqbackup" accept=".json,application/json" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none">';
+  /* campo invisível: quem abre o seletor de arquivo é o botão acima, com inp.click().
+     tabindex="-1" tira o campo da ordem do Tab e aria-hidden o esconde do leitor de tela */
+  h += '<input type="file" id="arqbackup" tabindex="-1" aria-hidden="true" accept=".json,application/json" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none">';
   h += '</div></div>';
 
   h += '<p class="note" style="text-align:center;padding:0 10px">Os números são seus — nada é enviado para a Uber, para a locadora nem para ninguém.</p>';
@@ -3004,7 +3008,7 @@ function render(){
 
   document.getElementById("root").innerHTML =
     '<div class="app">' +
-      '<header class="top"><div class="brand">Quanto <span>Sobrou</span></div>' +
+      '<header class="top"><h1 class="brand">Quanto <span>Sobrou</span></h1>' +
       '<div class="top-note" title="' + (ui.saving ? "Salvando…" : statusTexto()) + '">' + statusHTML() + '</div></header>' +
       '<main class="view">' + body + '</main>' +
       '<nav class="nav"><div class="nav-in">' + TABS.map(function(t){

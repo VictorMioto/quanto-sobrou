@@ -2045,7 +2045,9 @@ function viewAjustes(){
   h += '<button class="btn btn-ghost" id="backup">Fazer backup completo</button>';
   h += '<p class="note">O backup é um arquivo com <b>tudo</b>: dias, abastecimentos e ajustes.</p>';
   h += '<button class="btn btn-ghost" id="restaurar">Restaurar de um backup</button>';
-  h += '<input type="file" id="arqbackup" accept=".json,application/json" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none">';
+  /* campo invisível: quem abre o seletor de arquivo é o botão acima, com inp.click().
+     tabindex="-1" tira o campo da ordem do Tab e aria-hidden o esconde do leitor de tela */
+  h += '<input type="file" id="arqbackup" tabindex="-1" aria-hidden="true" accept=".json,application/json" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none">';
   h += '</div></div>';
 
   h += '<p class="note" style="text-align:center;padding:0 10px">Os números são seus — nada é enviado para a Uber, para a locadora nem para ninguém.</p>';

@@ -182,7 +182,7 @@ body{
 :where(button,input,[tabindex]):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
 .month-head{display:flex;justify-content:space-between;align-items:baseline;padding:2px 4px 0}
-.month-head h3{font-size:14px;font-weight:700;letter-spacing:-.01em}
+.month-head h2{font-size:14px;font-weight:700;letter-spacing:-.01em}
 .month-head b{font-size:15px;font-weight:600}
 .list{display:flex;flex-direction:column;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
 .item{background:var(--surface);padding:13px 15px;display:flex;flex-direction:column;gap:3px;width:100%;text-align:left}
@@ -1535,7 +1535,7 @@ function viewHistorico(){
     semanas.slice(0, mostrar).forEach(function(ini){
       var r = resumoSemana(ini);
       var pagandoH = r.liquido < 0 && semanaEmAndamento(ini);
-      h += '<div><div class="month-head"><h3>' + esc(semanaLabel(ini)) + '</h3>' +
+      h += '<div><div class="month-head"><h2>' + esc(semanaLabel(ini)) + '</h2>' +
         (pagandoH ? '<b class="neutro">pagando o carro</b>'
                   : '<b class="mono ' + (r.liquido >= 0 ? "pos" : "neg") + '">' + moneyC(r.liquido) + '</b>') + '</div>' +
         '<p class="note" style="padding:2px 4px 8px">' + r.dias + (r.dias === 1 ? " dia" : " dias") + ' · ' + fmtHoras(r.horas) +

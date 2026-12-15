@@ -24,7 +24,7 @@ Uma mudança por PR. Se aparecer outro problema no caminho, anote e sugira um PR
 ## Estrutura
 
 - `index.html`: o app inteiro num arquivo só (HTML + CSS em `<style id="app-style">` + JS em `<script id="app-script">`). Não tem build nem dependências.
-- `<script id="app-data" type="application/json">`: os dados (`cfg`, `dias`, `abast`, `folgas`, `apagados`). **No repositório são sempre dados de demonstração.**
+- `<script id="app-data" type="application/json">`: os dados (`cfg`, `dias`, `abast`, `folgas`, `apagados`). **No repositório são sempre dados de demonstração.** Os ids da demo começam com `demo`: é assim que o app reconhece a demo e faz as datas dela acompanharem o calendário ao abrir (`demoNoCalendario()`). Quem trocar os dados de demonstração mantém esse prefixo.
 
 Para testar, abra o `index.html` no navegador. Fora do Claude o app salva só no `localStorage` daquele navegador.
 
